@@ -1,0 +1,71 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+# Init
+[[patches]]
+[patches.module]
+source = "src/main.lua"
+before = "main.lua"
+load_now = true
+name = "Calculator.main"
+
+[[patches]]
+[patches.module]
+source = "src/probabilities.lua"
+before = "main.lua"
+name = "Calculator.probabilities"
+
+[[patches]]
+[patches.module]
+source = "src/calculator.lua"
+before = "main.lua"
+name = "Calculator.calculator"
+
+[[patches]]
+[patches.module]
+source = "src/ui.lua"
+before = "main.lua"
+name = "Calculator.ui"
+
+[[patches]]
+[patches.pattern]
+target = "game.lua"
+pattern = "self.SPEEDFACTOR = 1"
+position = "after"
+payload = '''
+assert(BalatroCalculator, [[
+===================================================
+Update your lovely-injector to at least v0.9.0
+===================================================
+]])
+BalatroCalculator.load()'''
+match_indent = true
+
+[[patches]] 
+[patches.pattern]
+target = "cardarea.lua"
+pattern = "self.children.area_uibox:draw()"
+position = "after"
+payload = '''
+if self == G.deck then
+    BalatroCalculator.draw()
+end
+'''
+match_indent = true
+
+[[patches]] 
+[patches.pattern]
+target = "functions/button_callbacks.lua"
+pattern = "if args.key == '0' then args.key = 'o' end"
+position = "at"
+payload = '''
+if G.CONTROLLER.text_input_hook.config.ref_table.keep_zeroes then 
+    print(args.key)
+    -- Do nothing :)
+else
+    if args.key == '0' then args.key = 'o' end
+end
+'''
+match_indent = true
